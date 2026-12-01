@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#192c37"><title>Trajectory Lens · GUI trace evaluation</title><link rel="stylesheet" href="style.css"><script defer src="core.js"></script><script defer src="fixtures.js"></script><script defer src="app.js"></script></head>
+<body><header><div class="shell top"><a class="brand" href="#main"><i aria-hidden="true">⌁</i> Trajectory Lens</a><div class="toolbar"><button id="edit">Edit / import JSON</button><button id="download">Export report ↓</button></div></div></header>
+<main id="main" class="shell">
+ <section class="intro"><div><h1>Trace evaluation<span>.</span></h1><p>Align GUI actions against a reference and inspect the evidence behind each task milestone.</p></div><label>Evaluation bundle<select id="fixture"></select></label></section>
+ <div class="overview"><section><h2>Completed runs</h2><strong id="completed"></strong></section><section><h2>Mean goal coverage</h2><strong id="coverage"></strong></section><section><h2>Mean path similarity</h2><strong id="similarity"></strong></section></div>
+ <div class="workspace"><aside class="runs panel"><h2>Candidate runs</h2><div id="run-list"></div><h3>Evidence across runs</h3><div id="evidence"></div></aside>
+ <section class="inspect panel"><div class="section-head"><div><div class="kicker">Run inspector</div><h2 id="run-name"></h2></div><span id="status" class="status"></span></div><div class="numbers"><span id="distance"></span><span id="path-score"></span><span id="goal-score"></span></div>
+ <div class="section-head align-head"><h3>Action alignment</h3><label class="check"><input id="changes" type="checkbox"> Differences only</label></div><div class="legend"><span>Reference / candidate step</span><span>+ extra &nbsp; − missing &nbsp; ≈ change</span></div><div id="ops" class="ops"></div>
+ <div id="detail"><div class="actionpair"><div><small>Reference</small><strong id="ref-action"></strong></div><div><small>Candidate</small><strong id="cand-action"></strong></div></div><p id="explain"></p><div class="pointer" id="pointer" hidden><div class="viewport" aria-label="Normalized viewport"><i id="ref-point"></i><i id="cand-point"></i></div><div class="pointkey"><b>Pointer positions</b><span>○ Reference</span><span>● Candidate</span></div></div></div>
+ <h3>Milestone evidence</h3><div class="scroll"><table><thead><tr><th scope="col">Milestone</th><th scope="col">Requires</th><th scope="col">Evidence</th></tr></thead><tbody id="goals"></tbody></table></div></section></div>
+ <footer><a href="./examples/playwright/comparison.json" download="comparison.json">Download browser recording ↓</a><span>Load it with “Edit / import JSON” to inspect captured actions.</span></footer>
+</main>
+<dialog id="editor"><form method="dialog"><div class="section-head"><h2>Evaluation bundle</h2><button aria-label="Close editor">Close</button></div></form><label class="file">Import a JSON file <input type="file" id="file" accept="application/json,.json"></label><label for="json">Bundle JSON</label><textarea id="json" spellcheck="false"></textarea><div class="dialog-bottom"><span role="alert" id="error"></span><button id="apply">Evaluate bundle</button></div></dialog>
+</body></html>
+

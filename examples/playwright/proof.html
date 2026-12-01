@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Print proof fixture</title>
+<h1>Print proof</h1>
+<fieldset><legend>Color mode</legend><button id="color">Color</button><button id="gray">Grayscale</button></fieldset>
+<button id="proof">Generate proof</button><button id="approve">Approve proof</button>
+<dl><dt>Mode</dt><dd id="mode-state">color</dd><dt>Proof</dt><dd id="proof-state">absent</dd><dt>Approval</dt><dd id="approval-state">pending</dd></dl>
+<script>
+const field = id => document.getElementById(id);
+function setMode(mode) {
+  field('mode-state').textContent = mode;
+  field('proof-state').textContent = 'absent';
+  field('approval-state').textContent = 'pending';
+}
+field('gray').onclick = () => setMode('grayscale');
+field('color').onclick = () => setMode('color');
+field('proof').onclick = () => { field('proof-state').textContent = field('mode-state').textContent; };
+field('approve').onclick = () => {
+  if (field('proof-state').textContent !== 'absent') field('approval-state').textContent = 'approved';
+};
+</script></html>

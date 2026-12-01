@@ -1,0 +1,19 @@
+{
+  "title": "Approve a grayscale print proof",
+  "actions": {
+    "#color": "Color mode",
+    "#gray": "Grayscale mode",
+    "#proof": "Generate proof",
+    "#approve": "Approve proof"
+  },
+  "observations": {
+    "#mode-state": {"key": "mode", "values": ["color", "grayscale"]},
+    "#proof-state": {"key": "proof", "values": ["absent", "color", "grayscale"]},
+    "#approval-state": {"key": "approval", "values": ["pending", "approved"]}
+  },
+  "milestones": [
+    {"id": "mode", "label": "Choose grayscale", "after": [], "match": {"state": {"mode": "grayscale"}}},
+    {"id": "proof", "label": "Generate a grayscale proof", "after": ["mode"], "match": {"state": {"proof": "grayscale"}}},
+    {"id": "approve", "label": "Approve that proof", "after": ["proof"], "match": {"state": {"proof": "grayscale", "approval": "approved"}}}
+  ]
+}

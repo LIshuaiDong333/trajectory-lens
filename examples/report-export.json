@@ -1,0 +1,258 @@
+{
+  "version": 1,
+  "title": "Export a report",
+  "reference": [
+    {
+      "action": {
+        "type": "click",
+        "target": "Export",
+        "x": 0.88,
+        "y": 0.12
+      },
+      "state": {
+        "dialog": "export"
+      }
+    },
+    {
+      "action": {
+        "type": "click",
+        "target": "PDF",
+        "x": 0.61,
+        "y": 0.44
+      },
+      "state": {
+        "format": "pdf"
+      }
+    },
+    {
+      "action": {
+        "type": "click",
+        "target": "Local folder",
+        "x": 0.42,
+        "y": 0.65
+      },
+      "state": {
+        "destination": "local"
+      }
+    },
+    {
+      "action": {
+        "type": "click",
+        "target": "Save",
+        "x": 0.81,
+        "y": 0.81
+      },
+      "state": {
+        "saved": "report.pdf"
+      }
+    }
+  ],
+  "milestones": [
+    {
+      "id": "open",
+      "label": "Open export dialog",
+      "after": [],
+      "match": {
+        "state": {
+          "dialog": "export"
+        }
+      }
+    },
+    {
+      "id": "format",
+      "label": "Select PDF",
+      "after": [
+        "open"
+      ],
+      "match": {
+        "state": {
+          "format": "pdf"
+        }
+      }
+    },
+    {
+      "id": "location",
+      "label": "Choose destination",
+      "after": [
+        "open"
+      ],
+      "match": {
+        "state": {
+          "destination": "local"
+        }
+      }
+    },
+    {
+      "id": "save",
+      "label": "Save report",
+      "after": [
+        "format",
+        "location"
+      ],
+      "match": {
+        "state": {
+          "saved": "report.pdf"
+        }
+      }
+    }
+  ],
+  "candidates": [
+    {
+      "id": "detour",
+      "label": "Pointer detour",
+      "steps": [
+        {
+          "action": {
+            "type": "click",
+            "target": "Export",
+            "x": 0.88,
+            "y": 0.12
+          },
+          "state": {
+            "dialog": "export"
+          }
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "Preview",
+            "x": 0.28,
+            "y": 0.38
+          },
+          "state": {
+            "preview": true
+          }
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "PDF",
+            "x": 0.65,
+            "y": 0.44
+          },
+          "state": {
+            "format": "pdf"
+          }
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "Local folder",
+            "x": 0.42,
+            "y": 0.65
+          },
+          "state": {
+            "destination": "local"
+          }
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "Save",
+            "x": 0.81,
+            "y": 0.81
+          },
+          "state": {
+            "saved": "report.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shortcut",
+      "label": "Keyboard path",
+      "steps": [
+        {
+          "action": {
+            "type": "key",
+            "value": "Ctrl+E"
+          },
+          "state": {
+            "dialog": "export"
+          }
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "Local folder",
+            "x": 0.42,
+            "y": 0.65
+          },
+          "state": {
+            "destination": "local"
+          }
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "PDF",
+            "x": 0.61,
+            "y": 0.44
+          },
+          "state": {
+            "format": "pdf"
+          }
+        },
+        {
+          "action": {
+            "type": "key",
+            "value": "Enter"
+          },
+          "state": {
+            "saved": "report.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "early",
+      "label": "Premature save",
+      "steps": [
+        {
+          "action": {
+            "type": "click",
+            "target": "Export",
+            "x": 0.88,
+            "y": 0.12
+          },
+          "state": {
+            "dialog": "export"
+          }
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "PDF",
+            "x": 0.61,
+            "y": 0.44
+          },
+          "state": {
+            "format": "pdf"
+          }
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "Save",
+            "x": 0.81,
+            "y": 0.81
+          },
+          "state": {
+            "saved": "report.pdf"
+          }
+        },
+        {
+          "action": {
+            "type": "click",
+            "target": "Local folder",
+            "x": 0.42,
+            "y": 0.65
+          },
+          "state": {
+            "destination": "local"
+          }
+        }
+      ]
+    }
+  ]
+}
