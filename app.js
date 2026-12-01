@@ -91,7 +91,60 @@ function drawOps() {
   }
 }
 LensFixtures.forEach((d,i)=>addOption(d.title,i));
-$("fixture").addEventListener("change",()=>{if($("fixture").value!=="custom")chooseBundle(LensFixtures[Number($("fixture").value)])});
+const served = ["http:", "https:"].includes(location.protocol);
+const bundleNotice = element("small");
+bundleNotice.setAttribute("role", "status");
+bundleNotice.hidden = true;
+$("fixture").after(bundleNotice);
+if (served) addOption("Recorded print proof", "recording");
+let selectedBundle = "0";
+let importedBundle;
+let pendingLoad;
+function notice(message) {
+  bundleNotice.textContent = message;
+  bundleNotice.hidden = !message;
+}
+function cancelLoad() {
+  pendingLoad?.abort();
+  pendingLoad = undefined;
+  notice("");
+}
+function reflectSelection(value) {
+  selectedBundle = value;
+  $("fixture").value = value;
+  if (!served) return;
+  const url = new URL(location.href);
+  if (value === "recording") url.searchParams.set("example", "recording");
+  else if (url.searchParams.get("example") === "recording") url.searchParams.delete("example");
+  if (url.href !== location.href) history.replaceState(null, "", url);
+}
+async function selectBundle(value) {
+  cancelLoad();
+  if (value !== "recording") {
+    chooseBundle(value === "custom" ? importedBundle : LensFixtures[Number(value)]);
+    reflectSelection(value);
+    return;
+  }
+  const controller = new AbortController();
+  pendingLoad = controller;
+  notice("Loading browser recording…");
+  try {
+    const response = await fetch("examples/playwright/comparison.json", {signal:controller.signal});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    if (controller !== pendingLoad) return;
+    chooseBundle(data);
+    reflectSelection(value);
+    notice("");
+  } catch (error) {
+    if (controller !== pendingLoad) return;
+    reflectSelection(selectedBundle);
+    notice("Could not load recording. Retry or import its JSON file.");
+  } finally {
+    if (controller === pendingLoad) pendingLoad = undefined;
+  }
+}
+$("fixture").addEventListener("change", () => selectBundle($("fixture").value));
 $("changes").addEventListener("change",drawOps);
 $("edit").addEventListener("click",()=>{
   $("json").value=JSON.stringify(bundle,null,2);$("error").textContent="";$("file").value="";$("editor").showModal();
@@ -108,7 +161,9 @@ $("apply").addEventListener("click",()=>{
     if($("json").value.length>2*1024*1024)throw new Error("Bundle exceeds the editor limit.");
     chooseBundle(JSON.parse($("json").value));
     $("fixture").querySelector('option[value="custom"]')?.remove();
-    addOption(bundle.title,"custom");$("fixture").value="custom";$("editor").close();
+    cancelLoad();
+    importedBundle = bundle;
+    addOption(bundle.title,"custom");reflectSelection("custom");$("editor").close();
   } catch(e){$("error").textContent=e.message;}
 });
 $("download").addEventListener("click",()=>{
@@ -117,3 +172,7 @@ $("download").addEventListener("click",()=>{
 });
 chooseBundle(LensFixtures[0]);
 
+if (served && new URLSearchParams(location.search).get("example") === "recording") {
+  $("fixture").value = "recording";
+  selectBundle("recording");
+}

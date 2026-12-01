@@ -2,7 +2,7 @@
 
 Inspect *how* a GUI agent reached a goal. Trajectory Lens aligns a candidate's action sequence with a reference and checks ordered milestones against the observed state at each step. A keyboard shortcut can reach every milestone while following a very different path from a pointer-based reference.
 
-[Open the interactive evaluator](https://lishuaidong333.github.io/trajectory-lens/)
+[Inspect the recorded print proof in Trajectory Lens](https://lishuaidong333.github.io/trajectory-lens/?example=recording)
 
 [Example input](examples/report-export.json) · [Browser recording and adapter](examples/playwright/README.md)
 
@@ -10,7 +10,7 @@ Inspect *how* a GUI agent reached a goal. Trajectory Lens aligns a candidate's a
 
 ## Reproduce an evaluation
 
-Open `index.html` directly in a browser. Choose a bundle and a candidate, then select an alignment cell to inspect its action pair, pointer displacement and cost. Use **Edit / import JSON** to load a bundle. **Export report** downloads the full alignment and evidence records. The three built-in synthetic tasks cover report export, image collection and chart styling.
+Open `index.html` directly in a browser. Choose a bundle and a candidate, then select an alignment cell to inspect its action pair, pointer displacement and cost. Use **Edit / import JSON** to load a bundle. **Export report** downloads the full alignment and evidence records. The three built-in synthetic tasks cover report export, image collection and chart styling. The hosted evaluator also offers **Recorded print proof**, a captured Playwright session. When opening the app directly from disk, import [comparison.json](examples/playwright/comparison.json) to inspect that recording.
 
 The CLI runs the same evaluator with Node.js 20+ and zero package dependencies.
 
