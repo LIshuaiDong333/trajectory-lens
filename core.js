@@ -112,21 +112,65 @@ const TrajectoryLens = (() => {
         if(!s[group] || !has(s[group],key) || s[group][key]!==value) return false;
     return true;
   }
-  function assess(milestones,steps) {
-    const reached=new Map(), observed=new Map();
-    steps.forEach((s,index)=>{
-      const now=[];
-      for(const m of milestones) {
-        if(reached.has(m.id) || !matches(s,m.match)) continue;
-        if(!observed.has(m.id)) observed.set(m.id,index+1);
-        if((m.after || []).every(parent=>reached.has(parent))) now.push(m.id);
+  function prepareAssessment(milestones,steps) {
+    const byId=new Map(milestones.map((m,i)=>[m.id,i]));
+    const parents=milestones.map(m=>(m.after || []).map(id=>byId.get(id)));
+    const usesState=milestones.map(m=>Object.keys(m.match.state || {}).length>0);
+    // Cache matches once. In a blackout all state-bearing predicates disappear;
+    // action-only witnesses at the same step remain available.
+    const matchesAt=steps.map(s=>milestones.map((m,i)=>matches(s,m.match)?i:-1).filter(i=>i>=0));
+    return function scan(start=0,end=-1) {
+      const reached=new Uint16Array(milestones.length);
+      const observed=new Uint16Array(milestones.length);
+      for(let i=0;i<matchesAt.length;i++) {
+        const step=i+1, hidden=step>=start && step<=end;
+        for(const m of matchesAt[i]) {
+          if(reached[m] || (hidden && usesState[m])) continue;
+          if(!observed[m]) observed[m]=step;
+          // A prerequisite must be strictly earlier, even with a shared witness.
+          if(parents[m].every(p=>reached[p]>0 && reached[p]<step)) reached[m]=step;
+        }
       }
-      // Commit together: evidence at one step cannot satisfy a strict predecessor.
-      for(const id of now) reached.set(id,index+1);
+      return {reached,observed};
+    };
+  }
+  function assess(milestones,steps) {
+    const {reached,observed}=prepareAssessment(milestones,steps)();
+    return milestones.map((m,i)=>({id:m.id,label:m.label || m.id,after:m.after || [],
+      status:reached[i]?"met":observed[i]?"out-of-order":"unseen",
+      step:reached[i] || null, firstEvidence:observed[i] || null}));
+  }
+  function evidenceBlackout(input,candidateId,goalId) {
+    validate(input);
+    const candidate=input.candidates.find(c=>c.id===candidateId);
+    const goal=input.milestones.findIndex(m=>m.id===goalId);
+    check(candidate && goal>=0,"Unknown candidate or milestone");
+    const scan=prepareAssessment(input.milestones,candidate.steps);
+    const baseline=scan().reached;
+    const count=candidate.steps.length;
+    const report={candidateId,goalId,status:"already-unmet",length:null,windows:[]};
+    if(!baseline[goal]) return report;
+    if(scan(1,count).reached[goal]) return {...report,status:"survives"};
+    // Removing witnesses cannot satisfy a new positive predicate. As the left
+    // edge moves right, the first disabling right edge can only move right.
+    let end=1, shortest=count+1, starts=[];
+    for(let start=1;start<=count;start++) {
+      end=Math.max(start,end);
+      while(end<=count && scan(start,end).reached[goal]) end++;
+      if(end>count) break;
+      const width=end-start+1;
+      if(width<shortest) {shortest=width;starts=[];}
+      if(width===shortest) starts.push(start);
+    }
+    report.status="fragile";
+    report.length=shortest;
+    report.windows=starts.map(start=>{
+      const end=start+shortest-1, replay=scan(start,end);
+      const lost=input.milestones.flatMap((m,i)=>baseline[i] && !replay.reached[i]
+        ? [{id:m.id,status:replay.observed[i]?"out-of-order":"unseen"}]:[]);
+      return {start,end,lost};
     });
-    return milestones.map(m=>({id:m.id,label:m.label || m.id,after:m.after || [],
-      status:reached.has(m.id)?"met":observed.has(m.id)?"out-of-order":"unseen",
-      step:reached.get(m.id) ?? null, firstEvidence:observed.get(m.id) ?? null}));
+    return report;
   }
   function evaluate(input) {
     validate(input);
@@ -142,7 +186,7 @@ const TrajectoryLens = (() => {
       meanCoverage:mean(r=>r.coverage),meanSimilarity:mean(r=>r.alignment.similarity),
       milestones:input.milestones.map((m,i)=>({id:m.id,met:runs.filter(r=>r.milestones[i].status==="met").length}))}};
   }
-  return {evaluate};
+  return {evaluate,evidenceBlackout};
 })();
 if(typeof module!=="undefined" && module.exports) module.exports=TrajectoryLens;
 else globalThis.TrajectoryLens=TrajectoryLens;

@@ -2,10 +2,45 @@ const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const {evaluate}=require("./core.js");
 const fixtures=require("./fixtures.js");
+const {evidenceBlackout}=require("./core.js");
 const action=(type,target,x,y)=>({action:{type,target,...(x===undefined?{}:{x,y})}});
 const wait=()=>({action:{type:"wait"}});
 const base=(reference,steps,milestones=[{id:"w",match:{action:{type:"wait"}}}])=>({version:1,title:"Example",reference,milestones,candidates:[{id:"a",steps}]});
 const run=(reference,steps,goals)=>evaluate(base(reference,steps,goals)).runs[0];
+test("minimum telemetry outage retains actions and all equally short windows",()=>{
+  const recording=require("./examples/playwright/comparison.json");
+  const answer=evidenceBlackout(recording,"detour","approve");
+  assert.equal(answer.length,1);
+  assert.deepEqual(answer.windows.map(w=>[w.start,w.end,w.lost[0].status]),
+    [[3,3,"out-of-order"],[4,4,"out-of-order"],[5,5,"unseen"]]);
+  assert.equal(evidenceBlackout(base([], [wait()]),"a","w").status,"survives");
+  assert.equal(evidenceBlackout(base([], []),"a","w").status,"already-unmet");
+});
+test("shortest outage agrees with exhaustive frame deletion on repeated and mixed evidence",()=>{
+  const milestones=[
+    {id:"seen",match:{state:{ready:true}}},
+    {id:"later",after:["seen"],match:{action:{type:"wait"}}},
+    {id:"signed",after:["later"],match:{action:{type:"wait"},state:{ready:true}}}
+  ];
+  for(const pattern of ["111111","001101","100001","010010","000000"]){
+    const steps=[...pattern].map(value=>({...wait(),state:{ready:value==="1"}}));
+    const input=base([],steps,milestones);
+    for(const {id,status} of evaluate(input).runs[0].milestones) {
+      const result=evidenceBlackout(input,"a",id);
+      if(status!=="met"){assert.equal(result.status,"already-unmet");continue;}
+      let shortest=Infinity, windows=[];
+      for(let begin=0;begin<steps.length;begin++)for(let end=begin;end<steps.length;end++) {
+        const masked=steps.map((s,i)=>i>=begin&&i<=end?{action:s.action}:s);
+        if(evaluate(base([],masked,milestones)).runs[0].milestones.find(m=>m.id===id).status==="met")continue;
+        const width=end-begin+1;
+        if(width<shortest){shortest=width;windows=[];}
+        if(width===shortest)windows.push([begin+1,end+1]);
+      }
+      assert.deepEqual(result.windows.map(w=>[w.start,w.end]),windows);
+      assert.equal(result.length,Number.isFinite(shortest)?shortest:null);
+    }
+  }
+});
 test("an exact match has zero distance and one evidence step",()=>{
   const r=run([wait()],[wait()]);assert.equal(r.alignment.distance,0);assert.equal(r.alignment.similarity,1);assert.equal(r.milestones[0].step,1);
 });

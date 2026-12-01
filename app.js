@@ -11,6 +11,7 @@ function addOption(text,value) {
   const option=element("option",text); option.value=value; $("fixture").append(option);
 }
 let bundle,report,currentRun=0,selectedOp=0;
+let blackout;
 function chooseBundle(data) {
   const result=TrajectoryLens.evaluate(data);
   bundle=data;report=result;currentRun=0;
@@ -53,7 +54,43 @@ function chooseRun(i) {
     row.append(element("td",m.label),element("td",m.after.map(id=>names.get(id)).join(", ") || "—"),element("td",evidence,m.status==="met"?"":"warn"));
     $("goals").append(row);
   }
+  const goals=$("blackout-goal"), previous=goals.value;
+  goals.replaceChildren(...run.milestones.map(m=>new Option(m.label,m.id)));
+  goals.value=run.milestones.some(m=>m.id===previous)?previous:run.milestones.at(-1).id;
+  updateBlackout();
   drawOps();
+}
+function updateBlackout() {
+  const run=report.runs[currentRun];
+  blackout=TrajectoryLens.evidenceBlackout(bundle,run.id,$("blackout-goal").value);
+  const windows=$("blackout-window");
+  windows.replaceChildren(...blackout.windows.map((w,i)=>new Option(
+    w.start===w.end?"Step "+w.start:"Steps "+w.start+"–"+w.end,i)));
+  $("blackout-result").hidden=blackout.windows.length===0;
+  const caption=$("blackout-summary");
+  if(blackout.status==="already-unmet") caption.textContent="The selected milestone already lacks ordered evidence in the full trace.";
+  else if(blackout.status==="survives") caption.textContent="This milestone survives even when all state snapshots are hidden. The recorded actions support it and its prerequisites.";
+  else caption.textContent="Shortest outage: "+blackout.length+(blackout.length===1?" step":" steps")+
+    " · "+blackout.windows.length+(blackout.windows.length===1?" qualifying interval.":" equally short intervals.");
+  showWindow();
+}
+function showWindow() {
+  const w=blackout.windows[Number($("blackout-window").value)];
+  if(!w) return;
+  const run=report.runs[currentRun];
+  const names=new Map(run.milestones.map(m=>[m.id,m.label]));
+  const steps=bundle.candidates[currentRun].steps;
+  $("blackout-strip").replaceChildren(...steps.map((_,i)=>element("i",undefined,i+1>=w.start && i+1<=w.end?"masked":"")));
+  const body=$("blackout-loss");
+  body.replaceChildren();
+  for(const lost of w.lost) {
+    const row=element("tr");
+    row.append(element("td",names.get(lost.id)),element("td",lost.status==="unseen"
+      ?"No matching evidence remains":"Evidence remains, but the ordered prerequisites fail"));
+    body.append(row);
+  }
+  $("blackout-frames").textContent=steps.slice(w.start-1,w.end).map((s,i)=>
+    "Step "+(w.start+i)+" · "+describe(s)+"\n"+JSON.stringify(s.state || {})).join("\n\n");
 }
 function describe(s) {
   if(!s) return "—";
@@ -146,6 +183,8 @@ async function selectBundle(value) {
 }
 $("fixture").addEventListener("change", () => selectBundle($("fixture").value));
 $("changes").addEventListener("change",drawOps);
+$("blackout-goal").addEventListener("change",updateBlackout);
+$("blackout-window").addEventListener("change",showWindow);
 $("edit").addEventListener("click",()=>{
   $("json").value=JSON.stringify(bundle,null,2);$("error").textContent="";$("file").value="";$("editor").showModal();
 });

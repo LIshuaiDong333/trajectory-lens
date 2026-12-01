@@ -10,6 +10,16 @@ Inspect *how* a GUI agent reached a goal. Trajectory Lens aligns a candidate's a
 
 ## Reproduce an evaluation
 
+### Evidence blackout · project-original extension
+
+[Inspect the recording's shortest observation gaps](https://lishuaidong333.github.io/trajectory-lens/?example=recording#evidence-blackout). Choose a milestone in a candidate run. The audit finds every shortest consecutive interval of missing state snapshots that would erase ordered support for that milestone. The actions stay visible at their original indices. A lost prerequisite can invalidate later evidence even when the final snapshot still shows the intended state. Results describe the support available in the recording, rather than rerunning the GUI.
+
+In the **detour** recording, hiding step 3, 4, or 5 individually breaks the **approve** milestone. At steps 3 and 4, the approval state remains visible later, but the prerequisite chain can no longer establish the required ordering. Hiding step 5 removes the only observation of the approved state. Runs with an already-unmet milestone and milestones supported entirely by actions get separate outcomes.
+
+```sh
+node cli.mjs examples/playwright/comparison.json --candidate detour --goal approve
+```
+
 Open `index.html` directly in a browser. Choose a bundle and a candidate, then select an alignment cell to inspect its action pair, pointer displacement and cost. Use **Edit / import JSON** to load a bundle. **Export report** downloads the full alignment and evidence records. The three built-in synthetic tasks cover report export, image collection and chart styling. The hosted evaluator also offers **Recorded print proof**, a captured Playwright session. When opening the app directly from disk, import [comparison.json](examples/playwright/comparison.json) to inspect that recording.
 
 The CLI runs the same evaluator with Node.js 20+ and zero package dependencies.

@@ -10,6 +10,16 @@
  <div class="section-head align-head"><h3>Action alignment</h3><label class="check"><input id="changes" type="checkbox"> Differences only</label></div><div class="legend"><span>Reference / candidate step</span><span>+ extra &nbsp; − missing &nbsp; ≈ change</span></div><div id="ops" class="ops"></div>
  <div id="detail"><div class="actionpair"><div><small>Reference</small><strong id="ref-action"></strong></div><div><small>Candidate</small><strong id="cand-action"></strong></div></div><p id="explain"></p><div class="pointer" id="pointer" hidden><div class="viewport" aria-label="Normalized viewport"><i id="ref-point"></i><i id="cand-point"></i></div><div class="pointkey"><b>Pointer positions</b><span>○ Reference</span><span>● Candidate</span></div></div></div>
  <h3>Milestone evidence</h3><div class="scroll"><table><thead><tr><th scope="col">Milestone</th><th scope="col">Requires</th><th scope="col">Evidence</th></tr></thead><tbody id="goals"></tbody></table></div></section></div>
+ <section class="panel blackout" id="evidence-blackout" aria-labelledby="blackout-title">
+   <h2 id="blackout-title">Evidence blackout</h2>
+   <p>How short a gap in observed state would make a milestone unverifiable? Keep every action in the selected run, hide a contiguous span of state snapshots, and check its prerequisites again.</p>
+   <label>Milestone<select id="blackout-goal"></select></label>
+   <p id="blackout-summary" aria-live="polite"></p>
+   <div id="blackout-result"><label>Shortest interval<select id="blackout-window"></select></label>
+   <div id="blackout-strip" aria-hidden="true"></div>
+   <div class="scroll"><table><thead><tr><th scope="col">Lost milestone</th><th scope="col">Evidence after masking</th></tr></thead><tbody id="blackout-loss"></tbody></table></div>
+   <details><summary>Inspect the actions and withheld state</summary><pre id="blackout-frames"></pre></details></div>
+ </section>
  <footer><a href="./examples/playwright/comparison.json" download="comparison.json">Download browser recording ↓</a><span>Load it with “Edit / import JSON” to inspect captured actions.</span></footer>
 </main>
 <dialog id="editor"><form method="dialog"><div class="section-head"><h2>Evaluation bundle</h2><button aria-label="Close editor">Close</button></div></form><label class="file">Import a JSON file <input type="file" id="file" accept="application/json,.json"></label><label for="json">Bundle JSON</label><textarea id="json" spellcheck="false"></textarea><div class="dialog-bottom"><span role="alert" id="error"></span><button id="apply">Evaluate bundle</button></div></dialog>
