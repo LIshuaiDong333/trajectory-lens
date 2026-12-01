@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#192c37"><title>Trajectory Lens · GUI trace evaluation</title><link rel="stylesheet" href="style.css"><script defer src="core.js"></script><script defer src="fixtures.js"></script><script defer src="app.js"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#193d32"><title>Trajectory Lens · GUI trace evaluation</title><link rel="stylesheet" href="style.css"><script defer src="core.js"></script><script defer src="fixtures.js"></script><script defer src="app.js"></script></head>
 <body><header><div class="shell top"><a class="brand" href="#main"><i aria-hidden="true">⌁</i> Trajectory Lens</a><div class="toolbar"><button id="edit">Edit / import JSON</button><button id="download">Export report ↓</button></div></div></header>
 <main id="main" class="shell">
+  <div class="index-links"><a href="https://github.com/LIshuaiDong333">&larr; Lishuai Dong</a><a href="https://lishuaidong333.github.io/gui-harvest-lab/">GUI Harvest Lab &nearr;</a></div>
  <section class="intro"><div><h1>Trace evaluation<span>.</span></h1><p>Align GUI actions against a reference and inspect the evidence behind each task milestone.</p></div><label>Evaluation bundle<select id="fixture"></select></label></section>
  <div class="overview"><section><h2>Completed runs</h2><strong id="completed"></strong></section><section><h2>Mean goal coverage</h2><strong id="coverage"></strong></section><section><h2>Mean path similarity</h2><strong id="similarity"></strong></section></div>
  <div class="workspace"><aside class="runs panel"><h2>Candidate runs</h2><div id="run-list"></div><h3>Evidence across runs</h3><div id="evidence"></div></aside>

@@ -2,11 +2,11 @@
 
 Inspect *how* a GUI agent reached a goal. Trajectory Lens aligns a candidate's action sequence with a reference and checks ordered milestones against the observed state at each step. A keyboard shortcut can reach every milestone while following a very different path from a pointer-based reference.
 
-[Inspect the recorded print proof in Trajectory Lens](https://lishuaidong333.github.io/trajectory-lens/?example=recording)
+[Inspect the recorded print proof in Trajectory Lens](https://lishuaidong333.github.io/trajectory-lens/?example=recording) · [Project index](https://github.com/LIshuaiDong333)
 
 [Example input](examples/report-export.json) · [Browser recording and adapter](examples/playwright/README.md)
 
-![Run inspector comparing a recorded pointer position against the reference and showing the resulting alignment cost.](preview.png)
+![Recorded print-proof run showing two extra actions, three completed milestones and a 60% path similarity.](preview.png)
 
 ## Reproduce an evaluation
 
